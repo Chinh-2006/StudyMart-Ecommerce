@@ -15,12 +15,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save'])) {
         $stmt = $conn->prepare("UPDATE categories SET name=?, description=? WHERE id=?");
         $stmt->bind_param("ssi", $name, $description, $id);
         $stmt->execute();
-        $message = 'Đã cập nhật danh mục.';
+         header('Location: categories.php');
+        exit;
     } else {
         $stmt = $conn->prepare("INSERT INTO categories (name, description) VALUES (?, ?)");
         $stmt->bind_param("ss", $name, $description);
         $stmt->execute();
-        $message = 'Đã thêm danh mục.';
+        header('Location: categories.php');
+        exit;
     }
 }
 
