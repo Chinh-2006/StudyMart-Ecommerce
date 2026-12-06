@@ -17,4 +17,5 @@ Thumbs.db
 
 # Logs
 *.log
+uploads/
 admin/dev_login.php
