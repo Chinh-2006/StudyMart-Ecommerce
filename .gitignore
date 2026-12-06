@@ -1,0 +1,19 @@
+
+# Laravel
+/vendor/
+/node_modules/
+/.env
+/.env.backup
+/.phpunit.cache/
+/storage/*.key
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
