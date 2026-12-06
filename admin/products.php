@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/includes/auth.php';
 require __DIR__ . '/includes/db.php';
 
 $message = '';
