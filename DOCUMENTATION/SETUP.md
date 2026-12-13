@@ -1,58 +1,54 @@
 # HƯỚNG DẪN CÀI ĐẶT STUDYMART (XAMPP)
 
-## 1. Yêu cầu
-- Windows 10/11
-- XAMPP có Apache và MySQL
-- PHP 8.1 trở lên (PHP 8.2 trên XAMPP phù hợp)
-- Trình duyệt web
+## Yêu cầu
+Windows 10/11, XAMPP with Apache, MySQL/MariaDB and PHP 8.1+, browser.
 
-## 2. Đưa source vào XAMPP
-1. Tải hoặc clone repository.
-2. Đặt toàn bộ source vào `C:\\xampp\\htdocs\\StudyMart`.
-3. Mở XAMPP Control Panel và bật **Apache** cùng **MySQL**.
+## Cài source
+1. Download/clone repository.
+2. Put project at C:\xampp\htdocs\StudyMart.
+3. Start Apache and MySQL in XAMPP.
 
-## 3. Tạo cơ sở dữ liệu
-1. Mở `http://localhost/phpmyadmin`.
-2. Chọn tab **Import**.
-3. Chọn file `DATABASE/studymart_db.sql`.
-4. Nhấn **Import/Go**. File SQL sẽ tạo database `studymart_db` cùng các bảng cần thiết.
+**Important URL note:** the current app uses root-relative paths such as /products.php. To run without changing paths, configure Apache DocumentRoot to point directly to C:\xampp\htdocs\StudyMart and open http://localhost/. If you use http://localhost/StudyMart/, those absolute paths must be adjusted first.
 
-## 4. Cấu hình kết nối
-Mặc định trong `config/db.php` và `admin/includes/db.php`:
-- Host: `localhost`
-- Database: `studymart_db`
-- Username: `root`
-- Password: để trống (mặc định XAMPP)
+## Import database
+1. Open http://localhost/phpmyadmin.
+2. Choose Import and select DATABASE/studymart_db.sql.
+3. Import creates studymart_db, tables, sample products and WELCOME10 demo coupon.
 
-Nếu máy bạn đặt mật khẩu MySQL, hãy cập nhật cả hai file kết nối.
+## Database connection
+Defaults in config/db.php and admin/includes/db.php:
+- Host localhost
+- Database studymart_db
+- Username root
+- Password blank (default XAMPP)
+Update both files if local MySQL credentials differ.
 
-## 5. Chạy website
-Mở:
-- Trang chủ: `http://localhost/StudyMart/`
-- Danh sách sản phẩm: `http://localhost/StudyMart/products.php`
-- Đăng ký: `http://localhost/StudyMart/auth/register.php`
-- Đăng nhập: `http://localhost/StudyMart/auth/login.php`
-- Quản trị: `http://localhost/StudyMart/admin/`
-
-## 6. Tạo tài khoản quản trị
-Đăng ký tài khoản bình thường trên website. Sau đó vào phpMyAdmin, chọn database `studymart_db`, tab SQL và chạy (thay email bằng email tài khoản vừa đăng ký):
-
+## Create admin account
+1. Register through the website.
+2. In phpMyAdmin, select studymart_db and SQL.
+3. Run this statement with the registered email:
 ```sql
 UPDATE users SET role = 'admin' WHERE email = 'your-email@example.com';
 ```
+4. Sign out and sign in again.
 
-Đăng xuất và đăng nhập lại để session nhận quyền quản trị mới.
+## URLs when Apache DocumentRoot points to project
+- Home: http://localhost/
+- Products: http://localhost/products.php
+- Register: http://localhost/auth/register.php
+- Login: http://localhost/auth/login.php
+- Admin: http://localhost/admin/
 
-## 7. Luồng kiểm thử gợi ý
-1. Đăng ký thành viên và đăng nhập.
-2. Admin tạo danh mục và sản phẩm, nhập tồn kho.
-3. Thành viên tìm kiếm sản phẩm, xem chi tiết và thêm vào giỏ.
-4. Cập nhật số lượng, tiến hành checkout và đặt đơn.
-5. Admin xem đơn, xác nhận, chuyển đang giao và hoàn thành.
-6. Kiểm tra tồn kho và báo cáo doanh thu.
+## Test checklist
+1. Confirm product list loads from database.
+2. Search and change category; results should update without full page reload.
+3. Add item, update quantity and remove from cart.
+4. Place guest order.
+5. Register/login as member; check configured member price.
+6. Apply WELCOME10 to a cart subtotal of at least 50,000 VND.
+7. Admin creates/edits/deletes products and categories; manage coupons/orders.
+8. Confirm stock decreases after successful order.
+9. Check phone and desktop layouts.
 
-## 8. Lưu ý
-- Ứng dụng dùng PHP thuần, PDO cho khu vực khách hàng và MySQLi cho khu vực admin; cả hai kết nối cùng database `studymart_db`.
-- Chức năng thanh toán ngân hàng hiện là mô phỏng, không kết nối cổng thanh toán thật.
-- Không đưa mật khẩu, file cấu hình bí mật hoặc dữ liệu khách hàng thật lên GitHub.
-- Chưa chạy kiểm thử trực tiếp trên máy XAMPP của nhóm; cần làm theo checklist trước khi demo/nộp.
+## Safety and limitations
+Do not commit real passwords/customer/payment data. Bank transfer is simulated. Do not claim the app is fully working until the checklist has been run on the team's XAMPP/MySQL environment.
