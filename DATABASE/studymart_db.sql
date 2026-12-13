@@ -91,3 +91,23 @@ WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Vở và sổ');
 INSERT INTO categories (name, description)
 SELECT 'Dụng cụ học tập', 'Thước, tẩy, compa và dụng cụ học tập'
 WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Dụng cụ học tập');
+
+-- Demo catalog records: add only if the sample name does not already exist.
+INSERT INTO products (category_id, name, price, member_price, stock, description, image)
+SELECT c.id, 'Bút bi StudyMart xanh', 5000, 4500, 100, 'Bút bi dùng cho ghi chép hằng ngày.', NULL
+FROM categories c WHERE c.name = 'Bút viết'
+AND NOT EXISTS (SELECT 1 FROM products WHERE name = 'Bút bi StudyMart xanh');
+
+INSERT INTO products (category_id, name, price, member_price, stock, description, image)
+SELECT c.id, 'Sổ tay StudyMart A5', 25000, 22000, 60, 'Sổ tay khổ A5 dùng ghi chú và học tập.', NULL
+FROM categories c WHERE c.name = 'Vở và sổ'
+AND NOT EXISTS (SELECT 1 FROM products WHERE name = 'Sổ tay StudyMart A5');
+
+INSERT INTO products (category_id, name, price, member_price, stock, description, image)
+SELECT c.id, 'Thước kẻ 20cm', 8000, 7000, 80, 'Thước kẻ nhựa 20cm.', NULL
+FROM categories c WHERE c.name = 'Dụng cụ học tập'
+AND NOT EXISTS (SELECT 1 FROM products WHERE name = 'Thước kẻ 20cm');
+
+INSERT INTO coupons (code, discount_type, discount_value, min_order, expires_at, is_active)
+SELECT 'WELCOME10', 'percent', 10, 50000, NULL, 1
+WHERE NOT EXISTS (SELECT 1 FROM coupons WHERE code = 'WELCOME10');
