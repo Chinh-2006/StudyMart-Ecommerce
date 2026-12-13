@@ -26,7 +26,7 @@ try {
 // Hàm tạm lấy giá áp dụng nếu chưa có file price helper chung từ nhóm
 if (!function_exists('getEffectivePrice')) {
     function getEffectivePrice(array $product): float {
-        $isMember = !empty($_SESSION['user']);
+        $isMember = (($_SESSION['user']['role'] ?? '') === 'member');
         if ($isMember && isset($product['member_price']) && $product['member_price'] !== null) {
             return (float) $product['member_price'];
         }
