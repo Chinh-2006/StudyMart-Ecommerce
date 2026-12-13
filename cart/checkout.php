@@ -63,7 +63,34 @@ $shipping = calculateShippingFee(
     $freeShippingThreshold
 );
 
-$total = $subtotal + $shipping;
+$couponCode = strtoupper(trim($_GET['coupon_code'] ?? ''));
+$coupon = null;
+$couponError = '';
+$discount = 0.0;
+if ($couponCode !== '') {
+    if (!preg_match('/^[A-Z0-9_-]{1,40}$/', $couponCode)) {
+        $couponError = 'Mã giảm giá không hợp lệ.';
+    } else {
+        $couponStmt = $pdo->prepare(
+            "SELECT * FROM coupons WHERE code = ? AND is_active = 1
+             AND (expires_at IS NULL OR expires_at >= CURDATE()) LIMIT 1"
+        );
+        $couponStmt->execute([$couponCode]);
+        $coupon = $couponStmt->fetch();
+        if (!$coupon) {
+            $couponError = 'Mã giảm giá không tồn tại, đã tắt hoặc hết hạn.';
+        } elseif ($subtotal < (float) $coupon['min_order']) {
+            $couponError = 'Đơn hàng chưa đạt giá trị tối thiểu để sử dụng mã.';
+            $coupon = null;
+        } else {
+            $discount = $coupon['discount_type'] === 'percent'
+                ? $subtotal * ((float) $coupon['discount_value'] / 100)
+                : (float) $coupon['discount_value'];
+            $discount = min($subtotal, max(0, $discount));
+        }
+    }
+}
+$total = max(0, $subtotal + $shipping - $discount);
 
 // Include shared navigation
 require_once __DIR__ . '/../includes/header.php';
@@ -84,6 +111,7 @@ require_once __DIR__ . '/../includes/header.php';
                 </h5>
 
                 <form action="/cart/process_order.php" method="POST">
+                    <input type="hidden" name="coupon_code" value="<?= htmlspecialchars($coupon && !$couponError ? $couponCode : '') ?>">
 
                     <div class="mb-3">
                         <label class="form-label">
@@ -217,6 +245,13 @@ require_once __DIR__ . '/../includes/header.php';
                         ?>
                     </span>
                 </div>
+
+                <?php if ($discount > 0): ?>
+                <div class="d-flex justify-content-between mb-2 text-success">
+                    <span>Discount</span>
+                    <span>-<?= number_format($discount, 0, ',', '.') ?> VND</span>
+                </div>
+                <?php endif; ?>
 
                 <hr>
 
