@@ -66,7 +66,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             // Giao thành công với đơn COD thì coi như đã thanh toán
             if ($new === 'completed') {
-                $conn->query("UPDATE orders SET payment_status='paid' WHERE id=" . $orderId);
+                // Chỉ tự đánh dấu đã thanh toán khi đơn COD được giao thành công.
+                $paid = $conn->prepare("UPDATE orders SET payment_status='paid' WHERE id=? AND payment_method='cod'");
+                $paid->bind_param("i", $orderId);
+                $paid->execute();
             }
             $conn->commit();
         } catch (Throwable $e) {
