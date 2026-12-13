@@ -1,39 +1,48 @@
-# DATABASE DESIGN
+# DATABASE DESIGN – STUDYMART
 
-## 1. Overview
-- **Database Management System (DBMS):** MySQL / SQL Server (chọn hệ quản trị nhóm bạn dùng)
-- **Database Name:** `studymart_db`
+## Overview
+- DBMS: MySQL/MariaDB, InnoDB, utf8mb4.
+- Database: studymart_db. Source of truth: DATABASE/studymart_db.sql.
+- Storefront uses PDO; admin uses MySQLi against the same database.
 
-## 2. Tables Structure
+## Tables
+| Table | Purpose | Relationship |
+|---|---|---|
+| users | Customer/admin accounts | One user can place many orders |
+| categories | Product categories | One category has many products |
+| products | Product, price, member price and stock | Belongs to one category |
+| coupons | Discount code and eligibility | Code is copied to order |
+| orders | Customer, delivery, totals, payment and status | Optional user_id for guest checkout |
+| order_items | Product lines at purchase time | Belongs to order and references product |
 
-### 2.1. `users` (Stores customer and admin accounts)
-| Column | Data Type | Constraints | Description |
-|---|---|---|---|
-| `id` | INT | PRIMARY KEY, AUTO_INCREMENT | User ID |
-| `full_name` | VARCHAR(100) | NOT NULL | User's full name |
-| `email` | VARCHAR(100) | UNIQUE, NOT NULL | Login email |
-| `password` | VARCHAR(255) | NOT NULL | Hashed password |
-| `role` | ENUM('customer', 'admin') | DEFAULT 'customer' | User role |
-| `created_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Account creation time |
+## Important fields
+- users.role: member or admin.
+- products.price and products.member_price: normal and optional member prices.
+- products.stock: available inventory, decremented during checkout.
+- orders.subtotal, shipping_fee, discount, coupon_code and total: order calculation snapshot.
+- orders.order_status: pending, confirmed, shipping, completed or cancelled.
+- orders.payment_status: unpaid or paid.
+- order_items.price/subtotal: historical price snapshot.
 
-### 2.2. `categories` (Stationery & school supply categories)
-| Column | Data Type | Constraints | Description |
-|---|---|---|---|
-| `id` | INT | PRIMARY KEY, AUTO_INCREMENT | Category ID |
-| `name` | VARCHAR(100) | NOT NULL | Category name (e.g., Pens, Notebooks) |
-| `description` | TEXT | NULL | Category description |
+## ERD
+```mermaid
+erDiagram
+  USERS ||--o{ ORDERS : places
+  CATEGORIES ||--o{ PRODUCTS : contains
+  ORDERS ||--|{ ORDER_ITEMS : includes
+  PRODUCTS ||--o{ ORDER_ITEMS : referenced_by
+  USERS { int id PK; string full_name; string email UK; string role }
+  CATEGORIES { int id PK; string name }
+  PRODUCTS { int id PK; int category_id FK; string name; decimal price; decimal member_price; int stock }
+  COUPONS { int id PK; string code UK; string discount_type; decimal discount_value; decimal min_order }
+  ORDERS { bigint id PK; int user_id FK; decimal subtotal; decimal shipping_fee; decimal discount; string coupon_code; decimal total; string order_status }
+  ORDER_ITEMS { bigint id PK; bigint order_id FK; int product_id FK; int quantity; decimal price; decimal subtotal }
+```
 
-### 2.3. `products` (Store products)
-| Column | Data Type | Constraints | Description |
-|---|---|---|---|
-| `id` | INT | PRIMARY KEY, AUTO_INCREMENT | Product ID |
-| `category_id` | INT | FOREIGN KEY (`categories.id`) | Category reference |
-| `name` | VARCHAR(150) | NOT NULL | Product name |
-| `price` | DECIMAL(10, 2) | NOT NULL | Unit price |
-| `stock` | INT | DEFAULT 0 | Available quantity |
-| `image_url` | VARCHAR(255) | NULL | Product image path |
-| `description` | TEXT | NULL | Product details |
-
-### 2.4. `orders` & `order_items`
-- **`orders`**: `id`, `user_id`, `total_amount`, `shipping_address`, `status` (Pending, Processing, Completed, Cancelled), `created_at`.
-- **`order_items`**: `id`, `order_id`, `product_id`, `quantity`, `price`.
+## Integrity and transaction rules
+- Foreign keys protect category/order relationships.
+- Guest orders have NULL user_id.
+- Checkout inserts order/items and decrements stock in one transaction.
+- Failed checkout rolls back database changes.
+- Coupon validity is rechecked server-side during order submission.
+- SQL seed products and WELCOME10 are demo data only.
