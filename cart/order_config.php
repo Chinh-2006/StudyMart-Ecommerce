@@ -29,7 +29,7 @@ $orderDb = [
     ],
 
     // Set to true only if the orders table has a user_id column
-    'include_user_id' => false,
+    'include_user_id' => true,
     'user_id_column' => 'user_id',
 
     // Order items table columns
