@@ -183,15 +183,8 @@ try {
     ];
 
     // Add user ID only if the database supports it
-    if ($orderDb['include_user_id']) {
-
-        $userId = $_SESSION['user']['id'] ?? null;
-
-        if ($userId === null) {
-            throw new Exception('User ID is missing.');
-        }
-
-        $orderData[$orderDb['user_id_column']] = $userId;
+    if ($orderDb['include_user_id'] && !empty($_SESSION['user']['id'])) {
+        $orderData[$orderDb['user_id_column']] = (int) $_SESSION['user']['id'];
     }
 
     // Add creation timestamp
@@ -279,6 +272,7 @@ try {
     $pdo->commit();
 
     // Clear shopping cart after successful order
+    $_SESSION['last_order_id'] = (int) $orderId;
     $_SESSION['cart'] = [];
 
     // Redirect to confirmation page
@@ -312,14 +306,3 @@ try {
     header('Location: /cart/checkout.php?error=' . $error);
     exit;
 
-} catch (PDOException $e) {
-
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-
-    error_log('Database error: ' . $e->getMessage());
-
-    header('Location: /cart/checkout.php?error=database');
-    exit;
-}
