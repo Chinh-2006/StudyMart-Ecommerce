@@ -1,27 +1,29 @@
 # StudyMart – E-Commerce Website
 
-StudyMart là website thương mại điện tử bán văn phòng phẩm và dụng cụ học tập, xây dựng bằng PHP thuần, MySQL, HTML, CSS và JavaScript.
+StudyMart is a PHP/MySQL e-commerce website for stationery and school supplies.
 
-## Chức năng hiện có
-- Trang chủ và sản phẩm nổi bật.
-- Danh sách sản phẩm, tìm kiếm AJAX và lọc danh mục.
-- Trang chi tiết sản phẩm.
-- Đăng ký, đăng nhập, đăng xuất; phân quyền member/admin.
-- Giá thành viên (nếu sản phẩm có cấu hình member_price).
-- Giỏ hàng theo session, cập nhật/xóa số lượng.
-- Checkout, tính phí giao hàng và kiểm tra tồn kho trong transaction.
-- Trang quản trị: sản phẩm, danh mục, đơn hàng, mã giảm giá, báo cáo.
-- Cập nhật trạng thái đơn và hoàn kho khi hủy đơn.
+## Core features
+- Database-backed product catalog and product details.
+- Asynchronous product search/category filtering with Fetch API.
+- Guest cart and checkout.
+- Member registration/login and optional member pricing.
+- Coupon validation and checkout discount calculation.
+- Admin product/category/coupon management.
+- Admin order management and basic sales report.
+- Stock validation/decrement in a database transaction.
+- Responsive Bootstrap customer interface.
 
-## Cài đặt nhanh
-Xem [DOCUMENTATION/SETUP.md](DOCUMENTATION/SETUP.md). Database schema nằm tại [DATABASE/studymart_db.sql](DATABASE/studymart_db.sql).
+## Technology
+PHP 8.1+, MySQL/MariaDB, PDO (storefront), MySQLi (admin), HTML, CSS, Bootstrap 5, JavaScript Fetch API and XAMPP.
 
-## Công nghệ
-- PHP 8.1+
-- MySQL / MariaDB
-- PDO (storefront) và MySQLi (admin)
-- Bootstrap 5, JavaScript Fetch API
-- XAMPP để chạy local
+## Setup
+See DOCUMENTATION/SETUP.md and import DATABASE/studymart_db.sql.
 
-## Trạng thái
-Đây là phiên bản tích hợp phục vụ checkpoint. Cần chạy kiểm thử thực tế trên XAMPP với database được import trước khi kết luận mọi luồng hoạt động hoàn toàn.
+## Documentation
+- DOCUMENTATION/FEATURES.md – functional requirements and flows.
+- DOCUMENTATION/DATABASE_DESIGN.md – database design and ERD.
+- DOCUMENTATION/CHECKPOINT_02_PROGRESS.md – progress note.
+- DOCUMENTATION/TEST_CASES.md – test cases and evidence template.
+
+## Verification
+Source integration is not proof of a successful runtime test. Run the test cases on the team's XAMPP/MySQL environment and record actual PASS/FAIL evidence before submission.
