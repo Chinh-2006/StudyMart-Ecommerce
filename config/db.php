@@ -33,3 +33,10 @@ if (!function_exists('getEffectivePrice')) {
         return (float) ($product['price'] ?? $product['guest_price'] ?? 0);
     }
 }
+// Shared session helpers for customer authentication.
+if (!function_exists('isLoggedIn')) {
+    function isLoggedIn(): bool { return !empty($_SESSION['user']['id']); }
+}
+if (!function_exists('isAdmin')) {
+    function isAdmin(): bool { return isLoggedIn() && (($_SESSION['user']['role'] ?? '') === 'admin'); }
+}
