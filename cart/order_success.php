@@ -31,7 +31,8 @@ try {
             {$customerColumn} AS customer_name,
             {$totalColumn} AS total,
             {$statusColumn} AS order_status,
-            {$paymentColumn} AS payment_method
+            {$paymentColumn} AS payment_method,
+            `user_id` AS user_id
          FROM {$ordersTable}
          WHERE {$orderIdColumn} = ?"
     );
@@ -46,25 +47,16 @@ try {
     }
 
     // Restrict access to the customer's own order
-    if ($orderDb['include_user_id']) {
-
-        $userId = $_SESSION['user']['id'] ?? null;
-
-        $userColumn = '`' . $orderDb['user_id_column'] . '`';
-
-        $stmt = $pdo->prepare(
-            "SELECT {$userColumn}
-             FROM {$ordersTable}
-             WHERE {$orderIdColumn} = ?"
-        );
-
-        $stmt->execute([$orderId]);
-        $orderOwner = $stmt->fetchColumn();
-
-        if ($userId === null || (string) $orderOwner !== (string) $userId) {
+    if (!empty($order['user_id'])) {
+        $currentUserId = $_SESSION['user']['id'] ?? null;
+        if ($currentUserId === null || (int) $currentUserId !== (int) $order['user_id']) {
             header('Location: /index.php');
             exit;
         }
+    } elseif ((int) ($_SESSION['last_order_id'] ?? 0) !== (int) $orderId) {
+        // Guest orders are visible only in the browser session that placed them.
+        header('Location: /index.php');
+        exit;
     }
 
 } catch (PDOException $e) {
