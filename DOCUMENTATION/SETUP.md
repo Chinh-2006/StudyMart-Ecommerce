@@ -1,77 +1,58 @@
+# HƯỚNG DẪN CÀI ĐẶT STUDYMART (XAMPP)
 
-# SETUP GUIDE
+## 1. Yêu cầu
+- Windows 10/11
+- XAMPP có Apache và MySQL
+- PHP 8.1 trở lên (PHP 8.2 trên XAMPP phù hợp)
+- Trình duyệt web
 
-## 1. Project Overview
+## 2. Đưa source vào XAMPP
+1. Tải hoặc clone repository.
+2. Đặt toàn bộ source vào `C:\\xampp\\htdocs\\StudyMart`.
+3. Mở XAMPP Control Panel và bật **Apache** cùng **MySQL**.
 
-StudyMart is an e-commerce website for stationery and school supplies.
+## 3. Tạo cơ sở dữ liệu
+1. Mở `http://localhost/phpmyadmin`.
+2. Chọn tab **Import**.
+3. Chọn file `DATABASE/studymart_db.sql`.
+4. Nhấn **Import/Go**. File SQL sẽ tạo database `studymart_db` cùng các bảng cần thiết.
 
-## 2. Technologies
+## 4. Cấu hình kết nối
+Mặc định trong `config/db.php` và `admin/includes/db.php`:
+- Host: `localhost`
+- Database: `studymart_db`
+- Username: `root`
+- Password: để trống (mặc định XAMPP)
 
-- Backend: PHP / Laravel
-- Database: MySQL
-- Frontend: HTML, CSS, JavaScript
-- Version Control: Git and GitHub
+Nếu máy bạn đặt mật khẩu MySQL, hãy cập nhật cả hai file kết nối.
 
-## 3. Requirements
+## 5. Chạy website
+Mở:
+- Trang chủ: `http://localhost/StudyMart/`
+- Danh sách sản phẩm: `http://localhost/StudyMart/products.php`
+- Đăng ký: `http://localhost/StudyMart/auth/register.php`
+- Đăng nhập: `http://localhost/StudyMart/auth/login.php`
+- Quản trị: `http://localhost/StudyMart/admin/`
 
-- PHP
-- Composer
-- MySQL
-- Node.js and npm
-- Git
+## 6. Tạo tài khoản quản trị
+Đăng ký tài khoản bình thường trên website. Sau đó vào phpMyAdmin, chọn database `studymart_db`, tab SQL và chạy (thay email bằng email tài khoản vừa đăng ký):
 
-## 4. Installation
-
-### Step 1: Clone the Repository
-
-```bash
-git clone https://github.com/Chinh-2006/StudyMart-Ecommerce.git
-cd StudyMart-Ecommerce
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'your-email@example.com';
 ```
 
-### Step 2: Install Dependencies
+Đăng xuất và đăng nhập lại để session nhận quyền quản trị mới.
 
-```bash
-composer install
-npm install
-```
+## 7. Luồng kiểm thử gợi ý
+1. Đăng ký thành viên và đăng nhập.
+2. Admin tạo danh mục và sản phẩm, nhập tồn kho.
+3. Thành viên tìm kiếm sản phẩm, xem chi tiết và thêm vào giỏ.
+4. Cập nhật số lượng, tiến hành checkout và đặt đơn.
+5. Admin xem đơn, xác nhận, chuyển đang giao và hoàn thành.
+6. Kiểm tra tồn kho và báo cáo doanh thu.
 
-### Step 3: Configure Environment
-
-```bash
-cp .env.example .env
-php artisan key:generate
-```
-
-### Step 4: Configure Database
-
-Create a MySQL database named:
-
-`studymart`
-
-Update the database settings in the `.env` file.
-
-### Step 5: Run Database Migrations
-
-```bash
-php artisan migrate
-```
-
-### Step 6: Start the Development Server
-
-```bash
-php artisan serve
-```
-
-### Step 7: Open the Website
-
-Visit:
-
-http://127.0.0.1:8000
-
-## 5. Notes
-
-- Make sure MySQL is running before starting the application.
-- Configure the `.env` file before running the project.
-- Do not upload the `.env` file to GitHub.
-- Additional setup instructions will be updated when development is completed.
+## 8. Lưu ý
+- Ứng dụng dùng PHP thuần, PDO cho khu vực khách hàng và MySQLi cho khu vực admin; cả hai kết nối cùng database `studymart_db`.
+- Chức năng thanh toán ngân hàng hiện là mô phỏng, không kết nối cổng thanh toán thật.
+- Không đưa mật khẩu, file cấu hình bí mật hoặc dữ liệu khách hàng thật lên GitHub.
+- Chưa chạy kiểm thử trực tiếp trên máy XAMPP của nhóm; cần làm theo checklist trước khi demo/nộp.
