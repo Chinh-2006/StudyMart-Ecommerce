@@ -198,6 +198,19 @@ require_once __DIR__ . '/../includes/header.php';
                     Order Summary
                 </h5>
 
+                <form method="GET" action="/cart/checkout.php" class="mb-3">
+                    <label for="coupon_code" class="form-label">Mã giảm giá</label>
+                    <div class="input-group">
+                        <input id="coupon_code" type="text" name="coupon_code" class="form-control" value="<?= htmlspecialchars($couponCode) ?>" placeholder="Nhập mã giảm giá">
+                        <button class="btn btn-outline-primary" type="submit">Áp dụng</button>
+                    </div>
+                    <?php if (!empty($couponError)): ?>
+                        <div class="text-danger small mt-1"><?= htmlspecialchars($couponError) ?></div>
+                    <?php elseif (!empty($coupon)): ?>
+                        <div class="text-success small mt-1">Đã áp dụng mã <?= htmlspecialchars($couponCode) ?>.</div>
+                    <?php endif; ?>
+                </form>
+
                 <?php foreach ($validProducts as $product): ?>
 
                     <div class="d-flex justify-content-between mb-2">
