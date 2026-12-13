@@ -35,14 +35,19 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                 <li class="nav-item"><a class="nav-link" href="/index.php">Trang chủ</a></li>
                 <li class="nav-item"><a class="nav-link" href="/products.php">Sản phẩm</a></li>
             </ul>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
                 <a href="/cart/cart.php" class="btn btn-outline-light btn-sm">
                     Giỏ hàng (<span id="cart-badge"><?= $cartCount ?></span>)
                 </a>
                 <?php if (!empty($_SESSION['user'])): ?>
-                    <span class="text-light small">Xin chào, <?= htmlspecialchars($_SESSION['user']['full_name'] ?? 'Member') ?></span>
+                    <?php if (($_SESSION['user']['role'] ?? '') === 'admin'): ?>
+                        <a href="/admin/index.php" class="btn btn-warning btn-sm">Quản trị</a>
+                    <?php endif; ?>
+                    <span class="text-light small">Xin chào, <?= htmlspecialchars($_SESSION['user']['full_name'] ?? 'Thành viên') ?></span>
+                    <a href="/auth/logout.php" class="btn btn-outline-light btn-sm">Đăng xuất</a>
                 <?php else: ?>
-                    <span class="badge bg-secondary">Guest</span>
+                    <a href="/auth/login.php" class="btn btn-outline-light btn-sm">Đăng nhập</a>
+                    <a href="/auth/register.php" class="btn btn-primary btn-sm">Đăng ký</a>
                 <?php endif; ?>
             </div>
         </div>
