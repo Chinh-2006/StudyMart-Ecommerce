@@ -1,0 +1,57 @@
+STUDYMART V2 — HƯỚNG DẪN CÀI ĐẶT (XAMPP)
+
+Mục tiêu: chạy V2 riêng, giữ nguyên StudyMart và database studymart đang có.
+Không ghi đè thư mục cũ, không xóa database cũ.
+
+BƯỚC 1 — Copy source
+- Giải nén StudyMart-V2.zip.
+- Đưa thư mục StudyMart-V2 (có index.php, admin, config, DATABASE...) vào:
+  C:\xampp\htdocs\StudyMart-V2\
+- Bật Apache và MySQL trong XAMPP.
+
+BƯỚC 2 — Nhân bản database
+- Mở http://localhost/phpmyadmin/
+- DATABASES > tạo database mới: studymart_v2, collation utf8mb4_general_ci.
+- Chọn database studymart_v2 (KHÔNG chọn studymart).
+- Import file "studymart (1).sql" CHÍNH M bạn đã gửi/export từ phpMyAdmin.
+  File export của bạn không có USE/CREATE DATABASE, nên Import trong studymart_v2
+  sẽ tạo các bảng ở bản mới, giữ nguyên Admin, sản phẩm và đơn hàng đã có.
+  Nếu export lại, nhớ không dùng tùy chọn CREATE DATABASE/USE database cũ.
+- Sau khi import thành công, vẫn chọn studymart_v2.
+- Import tiếp DATABASE/upgrade_v2.sql trong source V2 (tạo favorites, reviews).
+- Kiểm tra có 8 bảng: users, categories, products, coupons, orders, order_items,
+  favorites và reviews.
+- Không import file schema cũ DATABASE/studymart_db.sql (chỉ là tài liệu lịch sử).
+
+BƯỚC 3 — Chạy website
+- Mặc định config/settings.php đã trỏ vào studymart_v2, localhost, port 3306, root,
+  password trống (cấu hình XAMPP mà bạn dùng).
+- Mở http://localhost/StudyMart-V2/index.php
+- Admin: http://localhost/StudyMart-V2/admin/index.php
+- Dùng tài khoản Admin có sẵn trong bản export, không cần tạo lại.
+- Đăng nhập riêng V2 (session mới không dùng chung V1).
+- Nếu Apache ở cổng 8080, dùng http://localhost:8080/StudyMart-V2/index.php.
+
+BƯỚC 4 — Kiểm thử
+- Tạo tài khoản member thử nghiệm, không dùng thông tin cá nhân thật.
+- Xem tài liệu DOCUMENTATION/V2_SYSTEM.md và DOCUMENTATION/V2_TEST_CASES.md.
+- Admin: kiểm tra khách hàng, CSV, biểu đồ, cập nhật trạng thái.
+- Thanh toán bank dùng QR mô phỏng: mã chứa SMDEMO:<order_id>, không phải VietQR.
+  KHÔNG chuyển tiền thật. Admin phải xác nhận thanh toán trước khi giao.
+- Khi COD hoàn thành, trạng thái thanh toán tự chuyển paid.
+- Kiểm thử tồn kho, coupon, quyền truy cập đơn hàng, CSRF trên localhost.
+
+Nếu không chạy được:
+- Đảm bảo thư mục đúng là StudyMart-V2, không bị lồng 2 thư mục.
+- Kiểm tra config/settings.php và database studymart_v2.
+- Kiểm tra Apache error.log (C:\xampp\apache\logs\error.log), không bật công khai lỗi.
+- Kiểm tra database từ PowerShell:
+  cd C:\xampp\htdocs\StudyMart-V2
+  & C:\xampp\php\php.exe tools\check_setup.php
+- Kiểm tra cú pháp PHP (PowerShell):
+  Get-ChildItem -Recurse -Filter *.php | Where-Object {$_.FullName -notmatch '\\CODE\\'} | ForEach-Object { & C:\xampp\php\php.exe -l $_.FullName }
+
+Lưu ý: Không đóng gói file SQL export có dữ liệu tài khoản/đơn hàng của bạn vào source.
+Bạn giữ file export riêng trên máy, chỉ import vào bản V2.
+Bản được kiểm tra tĩnh + kiểm tra JS/QR, chưa chạy MySQL/PHP thực tế trong môi trường tạo file.
+Không deploy công khai khi chưa kiểm thử và hardening thêm.
