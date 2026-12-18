@@ -1,77 +1,54 @@
+# HƯỚNG DẪN CÀI ĐẶT STUDYMART (XAMPP)
 
-# SETUP GUIDE
+## Yêu cầu
+Windows 10/11, XAMPP with Apache, MySQL/MariaDB and PHP 8.1+, browser.
 
-## 1. Project Overview
+## Cài source
+1. Download/clone repository.
+2. Put project at C:\xampp\htdocs\StudyMart.
+3. Start Apache and MySQL in XAMPP.
 
-StudyMart is an e-commerce website for stationery and school supplies.
+**Important URL note:** the current app uses root-relative paths such as /products.php. To run without changing paths, configure Apache DocumentRoot to point directly to C:\xampp\htdocs\StudyMart and open http://localhost/. If you use http://localhost/StudyMart/, those absolute paths must be adjusted first.
 
-## 2. Technologies
+## Import database
+1. Open http://localhost/phpmyadmin.
+2. Choose Import and select DATABASE/studymart_db.sql.
+3. Import creates studymart_db, tables, sample products and WELCOME10 demo coupon.
 
-- Backend: PHP / Laravel
-- Database: MySQL
-- Frontend: HTML, CSS, JavaScript
-- Version Control: Git and GitHub
+## Database connection
+Defaults in config/db.php and admin/includes/db.php:
+- Host localhost
+- Database studymart_db
+- Username root
+- Password blank (default XAMPP)
+Update both files if local MySQL credentials differ.
 
-## 3. Requirements
-
-- PHP
-- Composer
-- MySQL
-- Node.js and npm
-- Git
-
-## 4. Installation
-
-### Step 1: Clone the Repository
-
-```bash
-git clone https://github.com/Chinh-2006/StudyMart-Ecommerce.git
-cd StudyMart-Ecommerce
+## Create admin account
+1. Register through the website.
+2. In phpMyAdmin, select studymart_db and SQL.
+3. Run this statement with the registered email:
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'your-email@example.com';
 ```
+4. Sign out and sign in again.
 
-### Step 2: Install Dependencies
+## URLs when Apache DocumentRoot points to project
+- Home: http://localhost/
+- Products: http://localhost/products.php
+- Register: http://localhost/auth/register.php
+- Login: http://localhost/auth/login.php
+- Admin: http://localhost/admin/
 
-```bash
-composer install
-npm install
-```
+## Test checklist
+1. Confirm product list loads from database.
+2. Search and change category; results should update without full page reload.
+3. Add item, update quantity and remove from cart.
+4. Place guest order.
+5. Register/login as member; check configured member price.
+6. Apply WELCOME10 to a cart subtotal of at least 50,000 VND.
+7. Admin creates/edits/deletes products and categories; manage coupons/orders.
+8. Confirm stock decreases after successful order.
+9. Check phone and desktop layouts.
 
-### Step 3: Configure Environment
-
-```bash
-cp .env.example .env
-php artisan key:generate
-```
-
-### Step 4: Configure Database
-
-Create a MySQL database named:
-
-`studymart`
-
-Update the database settings in the `.env` file.
-
-### Step 5: Run Database Migrations
-
-```bash
-php artisan migrate
-```
-
-### Step 6: Start the Development Server
-
-```bash
-php artisan serve
-```
-
-### Step 7: Open the Website
-
-Visit:
-
-http://127.0.0.1:8000
-
-## 5. Notes
-
-- Make sure MySQL is running before starting the application.
-- Configure the `.env` file before running the project.
-- Do not upload the `.env` file to GitHub.
-- Additional setup instructions will be updated when development is completed.
+## Safety and limitations
+Do not commit real passwords/customer/payment data. Bank transfer is simulated. Do not claim the app is fully working until the checklist has been run on the team's XAMPP/MySQL environment.
